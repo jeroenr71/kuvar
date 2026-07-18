@@ -175,6 +175,7 @@ li { margin:0 0 6px; line-height:1.36; font-size:13px; }
 <script>
 const recipes=[...document.querySelectorAll('.recipe')];
 const q=document.getElementById('q'), chapter=document.getElementById('chapter'), photo=document.getElementById('photo'), statusEl=document.getElementById('status'), resultsEl=document.getElementById('search-results');
+const coverEl=document.querySelector('.cover'), tocEl=document.querySelector('.toc');
 function normalizeSearchText(value){
   return (value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/aywar/g,'ajvar');
 }
@@ -202,6 +203,9 @@ function renderSearchResults(query, visibleRecipes){
 function applyFilters(scrollMode='auto'){
   const query=normalizeSearchText(q.value.trim());
   const filtering=Boolean(query||chapter.value||photo.value);
+  const searchMode=Boolean(query);
+  coverEl?.classList.toggle('hidden', searchMode);
+  tocEl?.classList.toggle('hidden', searchMode);
   let shown=0;
   recipes.forEach(r=>{
     const ok=(!query||normalizeSearchText(r.dataset.search).includes(query))&&(!chapter.value||r.dataset.chapter===chapter.value)&&(!photo.value||r.dataset.hasPhoto===photo.value);
@@ -237,7 +241,7 @@ function applyFilters(scrollMode='auto'){
   statusEl.textContent=filtering ? shown+' van '+recipes.length+' recepten zichtbaar' : recipes.length+' recepten hersteld';
   const firstTitleMatch=recipes.find(r=>!r.classList.contains('hidden')&&query&&normalizeSearchText(r.querySelector('h3')?.textContent).includes(query));
   const firstChapterRecipe=chapter.value ? recipes.find(r=>!r.classList.contains('hidden')&&r.dataset.chapter===chapter.value) : null;
-  const first=scrollMode==='chapter' ? firstChapterRecipe : (firstTitleMatch||recipes.find(r=>!r.classList.contains('hidden')));
+  const first=query ? resultsEl : (scrollMode==='chapter' ? firstChapterRecipe : (firstTitleMatch||recipes.find(r=>!r.classList.contains('hidden'))));
   if(filtering&&first) requestAnimationFrame(()=>requestAnimationFrame(()=>first.scrollIntoView({behavior:'auto',block:'start'})));
 }
 document.getElementById('search').addEventListener('click', applyFilters);
